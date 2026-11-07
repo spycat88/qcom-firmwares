@@ -25,7 +25,9 @@ Boards currently covered:
     zap shader and the `vpu35` Iris firmware ARE upstream (20260810), so they are
     deliberately absent here. `soccp.mbn` is also deliberately absent: the SoCCP
     remoteproc only serves suspend-to-RAM, which RetroForge does not ship.
-  * **SM8650** (Snapdragon 8 Gen 3): AYANEO Pocket S2, KONKR Pocket FIT.
+  * **SM8650** (Snapdragon 8 Gen 3): AYANEO Pocket S2, KONKR Pocket FIT. Both are the
+    `ayaneo-ps2` sound card and share one AudioReach topology,
+    `qcom/ayaneo-ps2/SM8650-APS2-tplg.bin`, built in `topology/`.
   * **SM8550** (Snapdragon 8 Gen 2): AYN Odin 2 / 2 Mini / 2 Portal / Thor,
     AYANEO Pocket series, Retroid Pocket 6.
   * **SM8250** (Snapdragon 865): AYN Thor Lite. The other five SM8250 boards
@@ -39,14 +41,15 @@ Boards currently covered:
     the Himax HX83112A touch firmware and the AW88261 amp calibration. These came from
     [ROCKNIX/extra-firmware](https://github.com/ROCKNIX/extra-firmware) at
     `925dfb5efbe5d6c3ca654f81e3e1f367f8492777` (its `SM6115/` directory), byte for byte.
-    The aDSP is the open QRB4210 one and stays in linux-firmware.
+    The aDSP is the open QRB4210 one and stays in linux-firmware. Their AudioReach topologies,
+    `qcom/sm8450/MangmiAir{X,Y}-tplg.bin`, are built in `topology/`.
   * **SM4450** (Snapdragon G1 Gen 2): Retroid Pocket Classic (all revisions), Anbernic
     RG 55G1. The A613 GPU zap under `qcom/sm4450/`, each board's aDSP, WPSS (which carries
     the WCN3990 WLAN firmware) and AW88166 amp calibration under
     `qcom/sm4450/{RPClassic,RG55G1}/`, both AudioReach topologies under `qcom/sm8450/` (the
-    card driver reports sm8450), and the WCN3950 Bluetooth set under `qca/sm4450/`. These
-    came from [ROCKNIX/extra-firmware](https://github.com/ROCKNIX/extra-firmware) at
-    `2486a4167ec2be163ef4d8ee01f34b0b9c5cf44a` (its `SM4450/` directory), byte for byte.
+    card driver reports sm8450), and the WCN3950 Bluetooth set under `qca/sm4450/`. Apart from
+    the topologies, these came from [ROCKNIX/extra-firmware](https://github.com/ROCKNIX/extra-firmware)
+    at `2486a4167ec2be163ef4d8ee01f34b0b9c5cf44a` (its `SM4450/` directory), byte for byte.
     The Bluetooth set is a newer build (BTFM 00125) than the SM6115 one in `qca/` (00116),
     and the driver's default names are fixed, so it lives in its own directory: the SM4450
     devicetrees name it with `firmware-name = "sm4450/cmnv13", "sm4450/cmbtfw13.tlv"`
@@ -63,6 +66,13 @@ the SM6115 MANGMI boards use them today.
 Known gap: `qcom/sm8250/slpi.mbn`, the sensor DSP every SM8250 board's DTS requests. It is
 not in linux-firmware (which carries only the unrelated Thundercomm RB5 signing) and has not
 been extracted from a device vendor image yet, so those boards have no accelerometer.
+
+## Topologies
+
+The AudioReach topologies (`qcom/*/*-tplg.bin`) are not vendor blobs: Android does not use ALSA
+topologies, so each one was written for a Linux port. They are built here from the m4 sources in
+`topology/`, whose README lists where each source came from. Change a topology there and rebuild it;
+never edit the binary.
 
 ## Consumed by RetroForge
 

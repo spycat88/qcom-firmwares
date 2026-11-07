@@ -1,0 +1,27 @@
+From 79d12ffd91544d9fb62cbecd2860bb95668f6284 Mon Sep 17 00:00:00 2001
+From: sunshineinabox <aqemail@gmail.com>
+Date: Sat, 7 Nov 2026 12:38:35 -0800
+Subject: [PATCH] audioreach: display port: take the stream name from the
+ dev-name argument
+
+7ce8492 dropped the in-ports and out-ports arguments from AR_MODULE_DISPLAY_PORT_SINK, so dev-name moved from $14 to $12. The widget's stream_name still read $14, which is now empty, leaving " Playback" for every DisplayPort widget, which DAPM cannot bind to the DISPLAY_PORT_RX backend.
+---
+ audioreach/module_dp.m4 | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/audioreach/module_dp.m4 b/audioreach/module_dp.m4
+index 0fef64c..fb4fcc2 100644
+--- a/audioreach/module_dp.m4
++++ b/audioreach/module_dp.m4
+@@ -29,7 +29,7 @@ define(`AR_MODULE_DISPLAY_PORT_SINK',
+ `        index STR($1)'
+ `        type "aif_in"'
+ `        no_pm "true"'
+-`        stream_name "$14 Playback"'
++`        stream_name "$12 Playback"'
+ `        subseq "10"'
+ `        data ['
+ `                "NAME_PREFIX.sub_graph$2_data"'
+-- 
+2.55.0
+
