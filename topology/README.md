@@ -14,6 +14,11 @@ docker run --rm -v "$PWD":/q -w /q debian:trixie sh -c \
 audioreach-topology `7ce8492` lacks. alsatplg's "undefined widget/stream" warnings for MI2S and VA stream
 names are expected: the kernel's back-end DAIs provide them.
 
+PCM playback streams use `audioreach/subgraph-stream-vol-pull-playback.m4`, Linaro's playback subgraph with
+the DSP's push-pull module (`audioreach/module_shmem_pull.m4`) in place of the write shared-memory endpoint:
+the DSP reads the PCM ring itself and reports an exact position. Compress and capture streams keep their
+endpoints, because the kernel's compress path has no push-pull support.
+
 | Source | Builds | From |
 |---|---|---|
 | `AnbernicRG55G1.m4`, `RetroidPocketClassic.m4`, `audioreach/subgraph-device-i2s-playback-mfc.m4` | `sm8450/AnbernicRG55G1`, `sm8450/RetroidPocketClassic` | [ROCKNIX/distribution](https://github.com/ROCKNIX/distribution) `projects/ROCKNIX/devices/SM4450/topology` at `933a6e2b427d397c8b3bc990a13d9dad8765c013` |
