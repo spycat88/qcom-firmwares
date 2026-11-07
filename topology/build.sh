@@ -21,14 +21,9 @@ for p in "$T"/patches/*.patch; do git -C "$W/ar" apply "$p"; done
 if command -v sha256sum >/dev/null; then sum() { sha256sum "$1" | cut -d' ' -f1; }
 else sum() { shasum -a 256 "$1" | cut -d' ' -f1; }; fi
 
-# <output> <source>. A board whose graph matches another's still gets its own file.
-while read -r out src; do
-	m4 -I "$T" -I "$W/ar" "$T/$src" > "$W/tplg.conf"
-	mkdir -p "$(dirname "$ROOT/$out")"
-	alsatplg -c "$W/tplg.conf" -o "$ROOT/$out" 2> "$W/alsatplg.log" || { cat "$W/alsatplg.log" >&2; exit 1; }
-	echo "$(sum "$ROOT/$out")  $out" >> "$W/rows"
-	echo "$out"
-done <<EOF
+# <output> <source>: the kernel loads qcom/<card driver name>/<card model>-tplg.bin. A board whose graph
+# matches another's still gets its own file.
+cat > "$W/list" <<EOF
 qcom/sm8450/AnbernicRG55G1-tplg.bin AnbernicRG55G1.m4
 qcom/sm8450/RetroidPocketClassic-tplg.bin RetroidPocketClassic.m4
 qcom/sm8450/MangmiAirX-tplg.bin MangmiAirX.m4
@@ -40,6 +35,18 @@ qcom/ayaneo-ps2/SM8650-APS2-tplg.bin SM8650-APS2.m4
 qcom/sm8750/SM8750-AYN-tplg.bin SM8750-AYN.m4
 qcom/sm8750/SM8750-KONKR-tplg.bin SM8750-KONKR.m4
 EOF
+for f in "$T"/*.m4; do
+	awk -v s="${f##*/}" '$2 == s { found = 1 } END { exit !found }' "$W/list" \
+		|| { echo "topology/${f##*/} builds nothing: add its output to the list in build.sh" >&2; exit 1; }
+done
+
+while read -r out src; do
+	m4 -I "$T" -I "$W/ar" "$T/$src" > "$W/tplg.conf"
+	mkdir -p "$(dirname "$ROOT/$out")"
+	alsatplg -c "$W/tplg.conf" -o "$ROOT/$out" 2> "$W/alsatplg.log" || { cat "$W/alsatplg.log" >&2; exit 1; }
+	echo "$(sum "$ROOT/$out")  $out" >> "$W/rows"
+	echo "$out"
+done < "$W/list"
 
 # Replace each output's row in place; a new output is appended.
 awk 'NR == FNR { row[$2] = $0; order[n++] = $2; next } $2 in row { print row[$2]; delete row[$2]; next } { print }

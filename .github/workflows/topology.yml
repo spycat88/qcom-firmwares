@@ -1,0 +1,79 @@
+# Rebuild every AudioReach topology from its m4 source (topology/build.sh) whenever topology/ changes.
+# A pull request fails while its committed binaries do not match their sources and attaches the built
+# ones; a push to main commits them. A commit made with GITHUB_TOKEN starts no new run.
+name: topology
+
+on:
+  push:
+    branches: [main]
+    paths: ['topology/**']
+  pull_request:
+    paths: ['topology/**']
+  workflow_dispatch:
+
+# Two pushes rebuilding at once would race to commit; the later one waits.
+concurrency:
+  group: topology-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    container: debian:trixie
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install m4, alsatplg and git
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends alsa-utils m4 git ca-certificates
+      # Only the topologies, without the rest of the firmware. A push builds main's current tip, so a
+      # run queued behind another commits on top of it.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name != 'pull_request' && github.ref || '' }}
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /topology/
+            /sha256sums.txt
+            /qcom/*/*-tplg.bin
+      - name: Build
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          topology/build.sh
+      - name: Compare with the committed binaries
+        id: diff
+        run: |
+          git add -A qcom sha256sums.txt
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git diff --cached --stat
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: steps.diff.outputs.changed == 'true'
+        with:
+          name: topologies
+          path: |
+            qcom/**/*-tplg.bin
+            sha256sums.txt
+      - name: Fail a pull request whose binaries are stale
+        if: github.event_name == 'pull_request' && steps.diff.outputs.changed == 'true'
+        run: |
+          echo "::error::The committed topologies do not match topology/. Run topology/build.sh, or take the 'topologies' artifact, and commit the result."
+          exit 1
+      - name: Commit the rebuilt binaries
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.diff.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "chore(topology): rebuild the topologies from ${GITHUB_SHA::7}"
+          git push origin HEAD:main

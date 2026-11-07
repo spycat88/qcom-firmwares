@@ -2,7 +2,12 @@
 
 The m4 sources of every AudioReach topology in this repo (`qcom/<soc>/*-tplg.bin`), and the script that
 builds them with Linaro's [audioreach-topology](https://github.com/linux-msm/audioreach-topology) macros.
-After changing a source, rebuild and commit the binaries with their `sha256sums.txt` rows:
+A new board needs its source here and one line in `build.sh`'s list naming the file the kernel loads,
+`qcom/<card driver name>/<card model>-tplg.bin`; `build.sh` fails on a source that is not in the list.
+
+CI (`.github/workflows/topology.yml`) runs `build.sh` whenever `topology/` changes: a push to main commits
+the rebuilt binaries and their `sha256sums.txt` rows, and a pull request fails until its binaries match
+(the built ones are attached to the run). To build locally:
 
 ```
 docker run --rm -v "$PWD":/q -w /q debian:trixie sh -c \
