@@ -25,6 +25,12 @@ Boards currently covered:
     zap shader and the `vpu35` Iris firmware ARE upstream (20260810), so they are
     deliberately absent here. `soccp.mbn` is also deliberately absent: the SoCCP
     remoteproc only serves suspend-to-RAM, which RetroForge does not ship.
+  * **SM7750** ("Eliza"): Retroid Pocket Duo. The device's aDSP, WPSS (with the WCN7750
+    WLAN), Adreno 722 zap and AW88166 amp calibration under `qcom/sm7750/retroidpocket/duo/`,
+    the gen71700 GPU microcode under `qcom/`, the WCN7750 Wi-Fi set (`ath12k/WCN7750/hw1.0/`,
+    not in linux-firmware) and the `qcom/eliza/ELIZA-RetroidPocket-I2S-tplg.bin` topology,
+    built in `topology/`. All of it came from [armada-os/armada](https://github.com/armada-os/armada)
+    `system_files/usr/lib/firmware` at `b91b786`, byte for byte.
   * **SM8650** (Snapdragon 8 Gen 3): AYANEO Pocket S2, KONKR Pocket FIT. Both are the
     `ayaneo-ps2` sound card and share one AudioReach topology,
     `qcom/ayaneo-ps2/SM8650-APS2-tplg.bin`, built in `topology/`.
