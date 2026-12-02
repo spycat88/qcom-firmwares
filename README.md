@@ -19,6 +19,14 @@ path (e.g. `qcom/sm8650/...`), so there is no per-SoC top-level directory:
 
 Boards currently covered:
 
+  * **SM7750** (Q7790, "Eliza"): Retroid Pocket Duo. The A722 zap shader, aDSP, WPSS and
+    AW88166 amp calibration under `qcom/sm7750/retroidpocket/duo/` (the names its DTS gives),
+    the WCN7750 Wi-Fi set under `ath12k/WCN7750/hw1.0/` (not in linux-firmware), and the
+    AudioReach topology `qcom/eliza/ELIZA-RetroidPocket-I2S-tplg.bin` (the card driver reports
+    `eliza`), built in `topology/`. The blobs came from
+    [armada-os/armada](https://github.com/armada-os/armada) `system_files/usr/lib/firmware` at
+    `1b917943`, byte for byte. The A722 microcode (`qcom/gen71700_*`) is in linux-firmware;
+    Bluetooth comes from the device.
   * **SM8750** (Snapdragon 8 Elite): AYN Odin 3, KONKR Pocket FIT Elite. Also carries
     the shared WCN7860 Wi-Fi (`ath12k/WCN7860/`) and Bluetooth (`qca/gngbt*`) blobs —
     unlike WCN7850, this chip's firmware is not in linux-firmware yet. The SM8750 GPU
