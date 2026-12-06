@@ -34,6 +34,7 @@ qcom/sm8550/SM8550-APS-tplg.bin SM8550-APS.m4
 qcom/ayaneo-ps2/SM8650-APS2-tplg.bin SM8650-APS2.m4
 qcom/sm8750/SM8750-AYN-tplg.bin SM8750-AYN.m4
 qcom/sm8750/SM8750-KONKR-tplg.bin SM8750-KONKR.m4
+qcom/eliza/ELIZA-RetroidPocket-I2S-tplg.bin ELIZA-RetroidPocket-I2S.m4
 EOF
 for f in "$T"/*.m4; do
 	awk -v s="${f##*/}" '$2 == s { found = 1 } END { exit !found }' "$W/list" \

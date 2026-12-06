@@ -19,6 +19,10 @@ path (e.g. `qcom/sm8650/...`), so there is no per-SoC top-level directory:
 
 Boards currently covered:
 
+  * **SM7750** (Q7790, "Eliza"): Retroid Pocket Duo. Only the AudioReach topology
+    `qcom/eliza/ELIZA-RetroidPocket-I2S-tplg.bin` (the card driver reports `eliza`), built in
+    `topology/`: the device has no topology of its own. Its zap shader, DSPs, WPSS, amp
+    calibration, WCN7750 Wi-Fi and Bluetooth all come from the device itself.
   * **SM8750** (Snapdragon 8 Elite): AYN Odin 3, KONKR Pocket FIT Elite. Also carries
     the shared WCN7860 Wi-Fi (`ath12k/WCN7860/`) and Bluetooth (`qca/gngbt*`) blobs —
     unlike WCN7850, this chip's firmware is not in linux-firmware yet. The SM8750 GPU
